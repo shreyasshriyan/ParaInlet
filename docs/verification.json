@@ -1,0 +1,64 @@
+[
+ {
+  "id": "PI-01",
+  "type": "Functional",
+  "text": "Kinetic energy efficiency shall equal the energy left after isentropic expansion back to ambient pressure.",
+  "why": "Versions 1 and 2 used a formula that halved the loss.",
+  "method": "Test",
+  "cases": 2,
+  "passed": true,
+  "tests": [
+   "test_ke_efficiency_from_first_principles",
+   "test_perfect_inlet_has_no_loss"
+  ],
+  "evidence": [
+   "200 random inlets against the energy balance: largest difference 4e-16"
+  ]
+ },
+ {
+  "id": "PI-02",
+  "type": "Functional",
+  "text": "The page shall match the Python metrics for any gas and heat input.",
+  "why": "Two implementations are only useful if they agree.",
+  "method": "Test",
+  "cases": 1,
+  "passed": true,
+  "tests": [
+   "test_comparison_matches_python"
+  ],
+  "evidence": [
+   "200 random results: largest difference 1e-14"
+  ]
+ },
+ {
+  "id": "PI-03",
+  "type": "Functional",
+  "text": "A result shall be empty when a value it needs is missing.",
+  "why": "Version 2 showed 0 for a missing result, which reads as a real value.",
+  "method": "Test",
+  "cases": 1,
+  "passed": true,
+  "tests": [
+   "test_missing_values_leave_results_empty"
+  ],
+  "evidence": [
+   "Each of the 12 inputs removed in turn: only the results that need it go empty"
+  ]
+ },
+ {
+  "id": "PI-04",
+  "type": "Interface",
+  "text": "Exported inputs shall import again without change, and files from version 2 shall still open.",
+  "why": "Import crashed in version 2, and we have files saved from it.",
+  "method": "Test",
+  "cases": 1,
+  "passed": true,
+  "tests": [
+   "test_csv_round_trip"
+  ],
+  "evidence": [
+   "Names with commas, quotes and accents, and empty cells, survive export and import",
+   "A version 2 file opens, and a broken file is refused with the reason"
+  ]
+ }
+]

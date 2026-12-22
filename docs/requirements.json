@@ -1,0 +1,33 @@
+{
+  "need": "Someone with CFD or test results for several inlets needs to see which is better, and by how much, without a spreadsheet.",
+  "requirements": [
+    {
+      "id": "PI-01",
+      "type": "Functional",
+      "text": "Kinetic energy efficiency shall equal the energy left after isentropic expansion back to ambient pressure.",
+      "why": "Versions 1 and 2 used a formula that halved the loss.",
+      "method": "Test"
+    },
+    {
+      "id": "PI-02",
+      "type": "Functional",
+      "text": "The page shall match the Python metrics for any gas and heat input.",
+      "why": "Two implementations are only useful if they agree.",
+      "method": "Test"
+    },
+    {
+      "id": "PI-03",
+      "type": "Functional",
+      "text": "A result shall be empty when a value it needs is missing.",
+      "why": "Version 2 showed 0 for a missing result, which reads as a real value.",
+      "method": "Test"
+    },
+    {
+      "id": "PI-04",
+      "type": "Interface",
+      "text": "Exported inputs shall import again without change, and files from version 2 shall still open.",
+      "why": "Import crashed in version 2, and we have files saved from it.",
+      "method": "Test"
+    }
+  ]
+}
