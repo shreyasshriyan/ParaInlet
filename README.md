@@ -53,4 +53,4 @@ Version 3 adds the Design page, rebuilds the comparison and corrects the efficie
 - A. Kantrowitz and C. Donaldson, *Preliminary Investigation of Supersonic Diffusers*, NACA ACR L5D20, 1945.
 - MIL-E-5008B, engine inlet total pressure recovery.
 
-Version 3 was developed with AI assistance (Claude). MIT licence.
+MIT licence.
