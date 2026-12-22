@@ -1,6 +1,6 @@
-/* Metrics, checks and CSV for the page. No page code here, so the tests can run it. */
+/* Metrics, checks and CSV for the Compare results page. No page code here, so the tests can run it. */
 const Results = (() => {
-  const P = typeof Metrics !== 'undefined' ? Metrics : require('./metrics.js');
+  const P = typeof Physics !== 'undefined' ? Physics : require('./physics.js');
   // Column names match the CSV files that version 2 exported
   const FIELDS = ['gamma', 'mach', 'pr_th', 'pt_i', 'pt_e', 'pt_max', 'pt_min', 'pt_avg', 'tt_i', 'tt_e', 't_i', 't_e'];
   const has = (...v) => v.every(x => Number.isFinite(x) && x > 0);

@@ -16,7 +16,16 @@ To correct an old value, double its distance from 100%. For example, 95.2% becom
 
 Pressure recovery, distortion, shock efficiency and the MIL-E-5008B comparison did not change.
 
-### Rebuilt page
+### New
+
+- **Design page.** Enter a flight condition and ramp angles, and it predicts the shocks, recovery and captured air. It covers design Mach 1.5 to 8 with one to five ramps, for ramjet and scramjet inlets.
+- It finds the best ramp angles, and shows what happens when the inlet flies slower than its design Mach number.
+- Every slider has a box to type an exact value.
+- Up to 10 designs can be kept, reopened and sent to Compare results.
+- Air properties follow the 1976 standard atmosphere.
+- 12 requirements, each with a test. The record is in [docs/verification.md](docs/verification.md).
+
+### Compare results, rebuilt
 
 - All inlets are in one table, so they can be read and edited side by side. Cells can be pasted from Excel.
 - One ranking chart replaces the separate bar charts. Choose score, recovery, kinetic energy, compression or shock efficiency, or distortion.
@@ -24,7 +33,6 @@ Pressure recovery, distortion, shock efficiency and the MIL-E-5008B comparison d
 - The best value in each row is marked. This replaces the red and green scorecard.
 - Undo, and inputs are remembered in the browser.
 - More input checks, including freestream temperatures that don't match the Mach number.
-- 4 requirements, each with a test. The record is in [docs/verification.md](docs/verification.md).
 
 ### Fixed
 
