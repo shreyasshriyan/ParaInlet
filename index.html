@@ -2,59 +2,48 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ParaInlet supersonic inlets</title>
-<meta name="claude:search" content="An interactive design tool for 2D supersonic inlets. Set the flight Mach number, altitude and ramp angles, and see the shock waves, pressure recovery and captured air update on a schlieren-style drawing. Includes an optimiser, off-design flight, design comparison, a CFD results checker and a verification record. Also called an intake calculator or oblique shock calculator.">
+<title>ParaInlet</title>
+<meta name="claude:search" content="Compare supersonic inlets from CFD or test results. Type, paste or import pressures and temperatures for up to ten inlets, and see them ranked on pressure recovery, kinetic energy efficiency, compression efficiency, distortion and an overall score, with charts against MIL-E-5008B and CSV export.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="band"><h1>ParaInlet</h1><nav aria-label="Pages"><a href="index.html" aria-current="page">Design</a><a href="compare.html">Compare results</a></nav><p class="soft" style="flex-basis:100%">Shape a supersonic inlet and watch its shock waves move. Every requirement behind it has a test.</p></header>
-<div id="view"><canvas id="cv" role="img" aria-label="Cross-section of the inlet with its shock waves"></canvas><div id="warn" role="status"></div></div>
-<div id="fly">
-  <div class="s"><label for="M">Design Mach number (1.5 to 8)</label><span class="u"><input type="number" id="Mn" aria-label="Design Mach number" min="1.5" max="8" step="0.05"></span><input type="range" id="M" min="1.5" max="8" step="0.05"></div>
-  <div class="s"><label for="mf">Flight Mach (up to the design value)</label><span class="u"><input type="number" id="mfn" aria-label="Flight Mach number" step="0.05"></span><input type="range" id="mf" min="0" max="1" step="0.001"></div>
-</div>
+<header class="band"><h1>ParaInlet</h1><p class="soft" style="flex-basis:100%">Compare up to ten inlets from CFD or test results. Your numbers stay in this browser.</p></header>
 
-<section class="band"><dl id="out"></dl></section>
+<section class="band" id="rank"><h2 id="find" aria-live="polite"></h2><div class="row" id="metric"></div><div id="bars"></div><p id="rn"></p></section>
 
-<section class="band fill"><div class="two">
-  <div>
-    <h2>Inlet type and flight condition</h2>
-    <div class="row" id="mode"><button data-mode="ramjet" id="m-ram">Ramjet inlet</button><button data-mode="scramjet" id="m-scr">Scramjet inlet</button></div>
-    <div class="s"><label for="h">Altitude (0 to 40 km)</label><span class="u"><input type="number" id="hn" aria-label="Altitude in kilometres" min="0" max="40" step="0.5">km</span><input type="range" id="h" min="0" max="40" step="0.5"></div>
-    <div class="s"><label for="H">Capture height (0.05 to 2 m)</label><span class="u"><input type="number" id="Hn" aria-label="Capture height in metres" min="0.05" max="2" step="0.05">m</span><input type="range" id="H" min="0.05" max="2" step="0.05"></div>
-    <p class="soft" id="air"></p>
-  </div>
-  <div>
-    <h2>Ramps</h2>
-    <div class="row"><button class="main" id="best"></button><button id="add">Add ramp</button><button id="del">Remove ramp</button><button id="undo">Undo</button></div>
-    <div id="ramps"></div>
-    <div class="row" style="margin:14px 0 0" id="pre"></div>
-  </div>
-</div></section>
+<section class="band"><h2 class="lead" id="who"></h2><dl id="out"></dl></section>
+
+<section class="band fill" id="in">
+  <h2>Your inlets</h2>
+  <p class="soft">Type over the numbers, or copy cells from Excel and paste them into any box. Leave a box empty if you don't have that value.</p>
+  <div class="row"><button class="main" id="add">Add inlet</button><select id="pre" aria-label="Add an example inlet"></select><label class="btn">Import CSV<input type="file" id="file" accept=".csv,text/csv"></label><button id="save">Export inputs</button><button id="undo">Undo</button><button id="clear">Clear all</button></div>
+  <p id="note" role="status"></p>
+  <div class="scroll"><table id="grid"></table></div>
+  <ul id="notes"></ul>
+</section>
 
 <section class="band"><div class="two">
-  <div><h2>Compare several designs</h2><p class="soft">Add the design above, change it, then add the next one, up to ten. Select a name to open that design again. They stay in this browser.</p><div class="row"><button class="main" id="keep">Add this design</button><button id="copy">Copy as CSV</button><button id="send">Open in Compare results</button></div><div id="cmp"></div></div>
-  <div><h2>Check your own CFD result</h2><p class="soft">Enter mass-averaged ratios between the freestream and your exit plane. For several results with charts, use <a href="compare.html" style="color:var(--ink)">Compare results</a>.</p>
-    <div class="s" style="gap:10px 12px"><label for="c-m">Freestream Mach number</label><input type="number" id="c-m" step="0.1" min="1.1" value="3"><label for="c-p">Total pressure ratio, exit / freestream</label><input type="number" id="c-p" step="0.01" min="0.001" max="1" value="0.80"><label for="c-t">Static temperature ratio, exit / freestream</label><input type="number" id="c-t" step="0.1" min="1.01" value="2.5"></div>
-    <table style="margin-top:16px"><tbody id="co"></tbody></table></div>
+  <div><h2>Recovery against Mach</h2><div class="plot"><svg id="pm" role="img" aria-label="Pressure recovery against Mach number for each inlet, with the MIL-E-5008B curve"></svg></div></div>
+  <div><h2>Recovery against distortion</h2><div class="plot"><svg id="pd" role="img" aria-label="Pressure recovery against distortion for each inlet"></svg></div></div>
 </div></section>
 
-<section class="band fill"><div class="two">
-  <div><h2>What each shock costs</h2><div class="scroll"><table><thead><tr><th>After</th><th>Mach</th><th>p / p₀</th><th>Temp</th><th>Recovery</th></tr></thead><tbody id="st"></tbody></table></div></div>
-  <div><h2 id="ch">Below the design speed</h2><svg id="plot" role="img" aria-labelledby="ch"></svg><p class="soft" id="pn" style="margin-top:14px"></p></div>
-</div></section>
+<section class="band fill" id="res"><h2>All results</h2><div class="row"><button id="saver">Export results</button></div><div class="scroll"><table id="table"></table></div></section>
 
-<section class="band"><h2>How it was verified</h2><p class="soft">Each requirement has a test, and this record is written by the test run itself.</p><ul id="req"></ul></section>
-
-<section class="band fill"><div class="two">
-  <div><h2>What it leaves out</h2><ul class="lim"><li>Boundary layers. Real recovery is lower, and bleed or separation is not predicted.</li><li>Losses in the duct behind the last shock drawn.</li><li>Real-gas effects. Air is treated as a perfect gas with γ = 1.4, which drifts above about 800 K.</li><li>Sidewalls, corners and anything three-dimensional.</li></ul></div>
-  <div><h2>What changed in version 3</h2><p>Earlier versions compared results you already had. That tool is now the <a href="compare.html" style="color:var(--ink)">Compare results</a> page. This page adds the step before it and predicts results from the shape.</p><p>Versions 1 and 2 computed kinetic energy efficiency with 1/(γ−1) where the energy balance gives 2/(γ−1), so they showed half the real loss. That is fixed, and requirement PI-07 now guards it.</p></div>
+<section class="band"><div class="two">
+  <div><h2>How the numbers are worked out</h2><ul class="lim">
+    <li><b>Recovery</b> is exit total pressure over freestream total pressure.</li>
+    <li><b>Kinetic energy efficiency</b> is the share of the freestream kinetic energy left if the air expands back to outside pressure.</li>
+    <li><b>Compression efficiency</b> is the adiabatic one, from the same expansion and the static temperature ratio.</li>
+    <li><b>Shock efficiency</b> is recovery over your theoretical recovery.</li>
+    <li><b>Distortion</b> is (maximum − minimum) / average total pressure at the exit plane.</li></ul></div>
+  <div><h2>What the score means</h2><p>Score = 40% recovery + 30% kinetic energy efficiency + 30% (1 − distortion). The weights are our choice, not a standard, so use the score to sort and the separate numbers to decide.</p><p>Compare inlets at the same Mach number. Recovery falls as Mach rises, so a Mach 3 inlet will nearly always score below a Mach 1.5 one.</p><p>An inlet with a missing value gets no score. It is not counted as zero.</p></div>
 </div></section>
-<footer class="band"><p class="soft" style="margin-bottom:0">ParaInlet is by Shreyas Shriyan, Tanvi Terade and Shezan Ghamat. <a href="https://github.com/shreyasshriyan/ParaInlet" target="_blank" rel="noopener" style="color:var(--ink)">Code and tests on GitHub</a>. Optimum ramps follow Oswatitsch (1944). Reference recovery is MIL-E-5008B. Starting limit after Kantrowitz and Donaldson (1945).</p></footer>
-<script src="js/physics.js"></script>
-<script src="js/record.js"></script>
-<script src="js/app.js"></script>
+<footer class="band"><p class="soft" style="margin-bottom:0">ParaInlet is by Shreyas Shriyan, Tanvi Terade and Shezan Ghamat. <a href="https://github.com/shreyasshriyan/ParaInlet" target="_blank" rel="noopener" style="color:var(--ink)">Code and tests on GitHub</a>. Reference recovery is MIL-E-5008B.</p></footer>
+<div id="tip" hidden></div>
+<script src="js/metrics.js"></script>
+<script src="js/results.js"></script>
+<script src="js/compare.js"></script>
 </body>
 </html>

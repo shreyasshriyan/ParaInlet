@@ -1,4 +1,4 @@
-/* ParaInlet compare page. The numbers come from results.js and physics.js. */
+/* ParaInlet page. The numbers come from results.js and metrics.js. */
 {
   const $ = id => document.getElementById(id), R = Results, KEY = 'parainlet-results', MAX = 10;
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), pc = (x, d = 1) => (x * 100).toFixed(d) + '%';
@@ -20,7 +20,6 @@
 
   let S = { list: copy(EX.slice(2)), sel: 0, metric: 'score', example: true }, hist = [], out = [];
   try { const o = JSON.parse(localStorage[KEY]); if (Array.isArray(o.list) && by[o.metric]) S = o; } catch { /* first visit */ }
-  let designs = []; try { designs = JSON.parse(localStorage.parainlet2).kept || []; } catch { /* none kept */ }
 
   let base = JSON.stringify(S.list);
   const commit = () => { const s = JSON.stringify(S.list); if (s !== base) { hist.push(base); if (hist.length > 50) hist.shift(); base = s; } };
@@ -63,7 +62,7 @@
     $('table').innerHTML = !L.length ? '' : `<thead><tr><th>Result</th>${L.map((_, i) => `<th class="${i === S.sel ? 'on' : ''}">${esc(label(i))}</th>`).join('')}</tr></thead><tbody>`
       + MET.map(([k, t, f, low]) => { const q = low === undefined ? [] : ranked(k), best = q.length > 1 ? q[0].v : null; return `<tr><td>${t}</td>${out.map(r => `<td class="${best != null && r[k] === best ? 'best' : ''}">${r[k] == null ? '–' : f(r[k])}</td>`).join('')}</tr>`; }).join('') + '</tbody>';
     $('add').disabled = $('pre').disabled = L.length >= MAX; $('undo').disabled = !hist.length; $('save').disabled = $('saver').disabled = $('clear').disabled = !L.length;
-    $('bring').hidden = !designs.length; $('bring').textContent = `Bring in ${designs.length} design${designs.length > 1 ? 's' : ''}`; $('bring').disabled = L.length >= MAX;
+    
     plots(); try { localStorage[KEY] = JSON.stringify(S); } catch { /* storage is optional */ }
   }
 
@@ -98,7 +97,7 @@
     hit[id] = pts.map(p => ({ i: p.i, x: X(p.x), y: Y(p.y) }));
   }
   function plots() {
-    plot('pm', (o, d) => d.mach > 0 ? d.mach : null, v => [Math.max(0, Math.floor((Math.min(...v) - .3) * 2) / 2), Math.ceil((Math.max(...v) + .3) * 2) / 2], v => +v.toFixed(2), 'Freestream Mach number', Physics.mil);
+    plot('pm', (o, d) => d.mach > 0 ? d.mach : null, v => [Math.max(0, Math.floor((Math.min(...v) - .3) * 2) / 2), Math.ceil((Math.max(...v) + .3) * 2) / 2], v => +v.toFixed(2), 'Freestream Mach number', Metrics.mil);
     plot('pd', o => o.distortion, v => { const a = Math.min(...v), z = Math.max(...v), p = Math.max(.005, (z - a) * .2); return [Math.max(0, a - p), z + p]; }, v => +v.toFixed(3), 'Distortion (lower is better)');
   }
   const near = (id, e) => { const b = $(id).getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; return (hit[id] || []).map(p => ({ ...p, d: Math.hypot(p.x - x, p.y - y) })).sort((a, c) => a.d - c.d).find(p => p.d < 36); };
@@ -112,15 +111,6 @@
 
   // ---------- events ----------
   const file = (name, text) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + text], { type: 'text/csv' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
-  const room = n => Math.min(n, MAX - S.list.length);
-  function bring() {
-    const add = designs.map(k => { const g = 1.4, at = Physics.atmosphere(k.h * 1000), tt = Physics.ttT(k.M, g), end = Physics.march(k.M, k.ramps, k.mode).at(-1), pt = at.p * tt ** 3.5, r = (x, d) => +x.toFixed(d);
-      return mk(k.name, g, k.M, r(end.pt, 5), r(pt, 1), r(pt * end.pt, 1), null, null, null, r(at.T * tt, 2), r(at.T * tt, 2), r(at.T, 2), r(at.T * end.T, 2)); });
-    const same = (a, b) => R.FIELDS.every(f => a[f] === b[f]), list = S.example ? [] : S.list, fresh = add.filter(d => !list.some(x => same(x, d)));
-    if (!fresh.length) return say('Those designs are already here.');
-    change(() => { if (S.example) S.list = []; S.sel = S.list.length; const n = room(fresh.length); for (const d of fresh.slice(0, n)) { d.name = freeName(d.name); S.list.push(d); } if (S.metric === 'score' || S.metric === 'distortion') S.metric = 'recovery'; },
-      'Added from the Design page. Replace the exit values with your CFD results to see how close the prediction was.');
-  }
   $('metric').addEventListener('click', e => { if (e.target.dataset.m) { S.metric = e.target.dataset.m; render(); $('m-' + S.metric).focus(); } });
   $('bars').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { S.sel = +b.dataset.s; render(); $('b-' + S.sel).focus({ preventScroll: true }); } });
   $('grid').addEventListener('input', e => { const { f, i } = e.target.dataset; if (!f) return; S.list[i][f] = f === 'name' ? e.target.value : R.num(e.target.value); S.example = false; render(); });
@@ -139,13 +129,12 @@
   $('add').addEventListener('click', () => { change(() => { const l = S.list.at(-1); S.list.push({ ...(l || EX[0]), name: freeName(`Inlet ${S.list.length + 1}`) }); S.sel = S.list.length - 1; }, 'Added a copy of the last inlet. Change what is different.'); const e = $('name-' + S.sel); e.focus(); e.select(); });
   $('pre').innerHTML = '<option value="">Add an example…</option>' + EX.map((x, i) => `<option value="${i}">${x.name}, Mach ${x.mach}</option>`).join('');
   $('pre').addEventListener('change', e => { const x = EX[e.target.value]; e.target.value = ''; if (x) change(() => { S.list.push({ ...x, name: freeName(x.name) }); S.sel = S.list.length - 1; }); });
-  $('bring').addEventListener('click', bring);
   $('file').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const { inlets, dropped } = R.parseCSV(await f.text(), MAX); change(() => { S.list = inlets; S.sel = 0; }, `Imported ${inlets.length} inlet${inlets.length > 1 ? 's' : ''}.${dropped ? ` ${dropped} more did not fit, because the limit is ${MAX}.` : ''}`); } catch (x) { say(`Could not import that file. ${x.message}.`); } });
   $('save').addEventListener('click', () => file('parainlet_inputs.csv', R.inputsCSV(S.list)));
   $('saver').addEventListener('click', () => file('parainlet_results.csv', R.toCSV([['name', 'mach', ...MET.map(m => m[0])], ...out.map((o, i) => [label(i), S.list[i].mach, ...MET.map(m => o[m[0]] == null ? null : +o[m[0]].toFixed(6))])])));
   $('undo').addEventListener('click', () => { if (hist.length) { base = hist.pop(); S.list = JSON.parse(base); S.sel = Math.max(0, Math.min(S.sel, S.list.length - 1)); say(''); grid(); render(); } });
   $('clear').addEventListener('click', () => change(() => { S.list = []; }, 'Cleared. Undo brings them back.'));
 
-  grid(); render(); if (location.hash === '#designs' && designs.length) { history.replaceState(null, '', location.pathname + location.search); bring(); }
+  grid(); render();
   const ro = new ResizeObserver(plots); ro.observe($('pm'));
 }

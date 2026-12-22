@@ -1,12 +1,9 @@
-"""Turn docs/verification.json into the web record and the V&V matrix. Run after pytest."""
+"""Turn docs/verification.json into a readable table. Run after pytest."""
 import json
 import pathlib
 
 root = pathlib.Path(__file__).parents[1]
 rows = json.loads((root / "docs/verification.json").read_text(encoding="utf-8"))
-keep = [{k: r[k] for k in ("id", "text", "passed", "evidence")} for r in rows]
-(root / "js/record.js").write_text("// Written by tools/build_record.py. Do not edit.\nconst RECORD = "
-                                   + json.dumps(keep, indent=1) + ";\n", encoding="utf-8")
 md = ["# Verification matrix", "", "Written by `tools/build_record.py` from the last full test run.", "",
       "| ID | Requirement | Method | Test | Result | Evidence |", "|---|---|---|---|---|---|"]
 for r in rows:
