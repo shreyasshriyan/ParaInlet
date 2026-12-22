@@ -6,7 +6,7 @@
 <meta name="claude:search" content="An interactive design tool for 2D supersonic inlets. Set the flight Mach number, altitude and ramp angles, and see the shock waves, pressure recovery and captured air update on a schlieren-style drawing. Includes an optimiser, off-design flight, design comparison, a CFD results checker and a verification record. Also called an intake calculator or oblique shock calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
 <header class="band"><h1>ParaInlet</h1><nav aria-label="Pages"><a href="index.html" aria-current="page">Design</a><a href="compare.html">Compare results</a></nav><p class="soft" style="flex-basis:100%">Shape a supersonic inlet and watch its shock waves move. Every requirement behind it has a test.</p></header>
@@ -53,8 +53,8 @@
   <div><h2>What changed in version 3</h2><p>Earlier versions compared results you already had. That tool is now the <a href="compare.html" style="color:var(--ink)">Compare results</a> page. This page adds the step before it and predicts results from the shape.</p><p>Versions 1 and 2 computed kinetic energy efficiency with 1/(γ−1) where the energy balance gives 2/(γ−1), so they showed half the real loss. That is fixed, and requirement PI-07 now guards it.</p></div>
 </div></section>
 <footer class="band"><p class="soft" style="margin-bottom:0">ParaInlet is by Shreyas Shriyan, Tanvi Terade and Shezan Ghamat. <a href="https://github.com/shreyasshriyan/ParaInlet" target="_blank" rel="noopener" style="color:var(--ink)">Code and tests on GitHub</a>. Optimum ramps follow Oswatitsch (1944). Reference recovery is MIL-E-5008B. Starting limit after Kantrowitz and Donaldson (1945).</p></footer>
-<script src="js/physics.js"></script>
-<script src="js/record.js"></script>
-<script src="js/app.js"></script>
+<script src="js/physics.js?v=31"></script>
+<script src="js/record.js?v=31"></script>
+<script src="js/app.js?v=31"></script>
 </body>
 </html>
