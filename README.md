@@ -1,20 +1,15 @@
 # ParaInlet 3
 
-**Try it: https://para-inlet.streamlit.app**
+**Try it: https://shreyasshriyan.github.io/ParaInlet/**
 
 By Shreyas Shriyan, Tanvi Terade and Shezan Ghamat.
 
-A tool for supersonic inlets, in two pages:
+A browser tool for supersonic inlets, in two pages:
 
 - **Design.** Set the flight condition and ramp angles. It solves the shock system, draws the inlet to scale and reports recovery, captured air and what happens below the design speed.
-- **Compare results.** Enter pressures and temperatures from CFD or tests and compare up to 10 inlets on recovery, efficiency and distortion, with CSV import and export.
+- **Compare results.** Type, paste or import pressures and temperatures from CFD or tests. It ranks up to 10 inlets on recovery, efficiency, distortion and an overall score.
 
-```
-pip install -r requirements.txt
-streamlit run inlet.py
-```
-
-The Design page also works alone: open `index.html` in a browser. Or use the Python package:
+There is nothing to install. Download the repository and open `index.html`, or use the Python package:
 
 ```python
 from parainlet.inlet import analyse, optimum_ramps
@@ -32,14 +27,14 @@ analyse(3.0, ramps, "ramjet")["recovery"]    # 0.836
 
 ## Verification
 
-Ten requirements were written first. Each has a test, and the test run writes the record in [docs/verification.md](docs/verification.md). The strongest checks use two independent routes to one number:
+Each of the 12 requirements has a test, and the test run writes the record in [docs/verification.md](docs/verification.md). The strongest checks use two independent routes to one number:
 
 - Throat height from geometry against throat height from mass conservation.
 - Optimum ramps from equal-strength theory against a free search over every angle.
 - Spilled air from streamline tracing against spilled air from mass flow at the cowl.
 
 ```
-pip install -r requirements.txt pytest scipy
+pip install pytest scipy
 pytest && python tools/build_record.py
 ```
 
@@ -47,11 +42,9 @@ pytest && python tools/build_record.py
 
 Inviscid, perfect gas (γ = 1.4), two-dimensional. No boundary layer, bleed, duct loss or real-gas effects, so real recovery is lower.
 
-## Changes in version 3
+## Changes
 
-- New Design page. Versions 1 and 2 are kept as Compare results.
-- Kinetic energy efficiency corrected. Earlier versions used 1/(γ−1) where the energy balance gives 2/(γ−1), which halved the loss and also raised compression efficiency. Requirement PI-07 guards it.
-- Example inputs on Compare results are now physically consistent. Some had an exit temperature above the total temperature.
+Version 3 adds the Design page, rebuilds the comparison and corrects the efficiency values from versions 1 and 2. See [CHANGELOG.md](CHANGELOG.md).
 
 ## References
 

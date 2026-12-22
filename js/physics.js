@@ -40,8 +40,8 @@ const Physics = (() => {
     return { T, p, rho: p / (R * T), a: sqrt(1.4 * R * T) };
   }
 
-  const keEfficiency = (M0, pr, g = 1.4) => 1 - 2 / ((g - 1) * M0 * M0) * (pr ** (-(g - 1) / g) - 1);
-  const compressionEfficiency = (M0, pr, Tr, g = 1.4) => 1 - (g - 1) / 2 * M0 * M0 * (1 - keEfficiency(M0, pr, g)) / (Tr - 1);
+  const keEfficiency = (M0, pr, g = 1.4, Tt = 1) => 1 - 2 / ((g - 1) * M0 * M0) * (Tt * pr ** (-(g - 1) / g) - 1);
+  const compressionEfficiency = (M0, pr, Tr, g = 1.4, Tt = 1) => 1 - (g - 1) / 2 * M0 * M0 * (1 - keEfficiency(M0, pr, g, Tt)) / (Tr - 1);
   const mil = M => M <= 1 ? 1 : M <= 5 ? 1 - 0.075 * (M - 1) ** 1.35 : 800 / (M ** 4 + 935);
 
   function march(M0, ramps, mode, g = 1.4) {

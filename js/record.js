@@ -81,5 +81,23 @@ const RECORD = [
   "evidence": [
    "200 inlets and 12 optimisations: largest difference 6e-15"
   ]
+ },
+ {
+  "id": "PI-11",
+  "text": "The comparison shall match the Python metrics for any gas and heat input, and leave a result empty when a value it needs is missing.",
+  "passed": true,
+  "evidence": [
+   "200 random results: largest difference 1e-14",
+   "Each of the 12 inputs removed in turn: only the results that need it go empty"
+  ]
+ },
+ {
+  "id": "PI-12",
+  "text": "Exported inputs shall import again without change, and files from version 2 shall still open.",
+  "passed": true,
+  "evidence": [
+   "Names with commas, quotes and accents, and empty cells, survive export and import",
+   "A version 2 file opens, and a broken file is refused with the reason"
+  ]
  }
 ];

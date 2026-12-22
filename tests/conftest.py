@@ -28,11 +28,11 @@ def pytest_runtest_makereport(item, call):
 
 
 def pytest_sessionfinish(session):
-    spec = json.loads((ROOT / "docs/requirements.json").read_text())
+    spec = json.loads((ROOT / "docs/requirements.json").read_text(encoding="utf-8"))
     ids = {r["id"] for r in spec["requirements"]}
     if set(RESULTS) != ids:
         return  # partial run: keep the last full record
     rows = [dict(r, cases=len(RESULTS[r["id"]]), passed=all(ok for _, ok in RESULTS[r["id"]]),
                  tests=sorted({n for n, _ in RESULTS[r["id"]]}),
                  evidence=EVIDENCE.get(r["id"], [])) for r in spec["requirements"]]
-    (ROOT / "docs/verification.json").write_text(json.dumps(rows, indent=1))
+    (ROOT / "docs/verification.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")

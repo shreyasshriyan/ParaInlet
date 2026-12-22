@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ParaInlet compare results</title>
+<meta name="claude:search" content="Compare supersonic inlets from CFD or test results. Type, paste or import pressures and temperatures for up to ten inlets, and see them ranked on pressure recovery, kinetic energy efficiency, compression efficiency, distortion and an overall score, with charts against MIL-E-5008B and CSV export.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band"><h1>ParaInlet</h1><nav aria-label="Pages"><a href="index.html">Design</a><a href="compare.html" aria-current="page">Compare results</a></nav><p class="soft" style="flex-basis:100%">Compare up to ten inlets from CFD or test results. Your numbers stay in this browser.</p></header>
+
+<section class="band" id="rank"><h2 id="find" aria-live="polite"></h2><div class="row" id="metric"></div><div id="bars"></div><p id="rn"></p></section>
+
+<section class="band"><h2 class="lead" id="who"></h2><dl id="out"></dl></section>
+
+<section class="band fill" id="in">
+  <h2>Your inlets</h2>
+  <p class="soft">Type over the numbers, or copy cells from Excel and paste them into any box. Leave a box empty if you don't have that value.</p>
+  <div class="row"><button class="main" id="add">Add inlet</button><select id="pre" aria-label="Add an example inlet"></select><button id="bring" hidden></button><label class="btn">Import CSV<input type="file" id="file" accept=".csv,text/csv"></label><button id="save">Export inputs</button><button id="undo">Undo</button><button id="clear">Clear all</button></div>
+  <p id="note" role="status"></p>
+  <div class="scroll"><table id="grid"></table></div>
+  <ul id="notes"></ul>
+</section>
+
+<section class="band"><div class="two">
+  <div><h2>Recovery against Mach</h2><div class="plot"><svg id="pm" role="img" aria-label="Pressure recovery against Mach number for each inlet, with the MIL-E-5008B curve"></svg></div></div>
+  <div><h2>Recovery against distortion</h2><div class="plot"><svg id="pd" role="img" aria-label="Pressure recovery against distortion for each inlet"></svg></div></div>
+</div></section>
+
+<section class="band fill" id="res"><h2>All results</h2><div class="row"><button id="saver">Export results</button></div><div class="scroll"><table id="table"></table></div></section>
+
+<section class="band"><div class="two">
+  <div><h2>How the numbers are worked out</h2><ul class="lim">
+    <li><b>Recovery</b> is exit total pressure over freestream total pressure.</li>
+    <li><b>Kinetic energy efficiency</b> is the share of the freestream kinetic energy left if the air expands back to outside pressure.</li>
+    <li><b>Compression efficiency</b> is the adiabatic one, from the same expansion and the static temperature ratio.</li>
+    <li><b>Shock efficiency</b> is recovery over your theoretical recovery.</li>
+    <li><b>Distortion</b> is (maximum − minimum) / average total pressure at the exit plane.</li></ul></div>
+  <div><h2>What the score means</h2><p>Score = 40% recovery + 30% kinetic energy efficiency + 30% (1 − distortion). The weights are our choice, not a standard, so use the score to sort and the separate numbers to decide.</p><p>Compare inlets at the same Mach number. Recovery falls as Mach rises, so a Mach 3 inlet will nearly always score below a Mach 1.5 one.</p><p>An inlet with a missing value gets no score. It is not counted as zero.</p></div>
+</div></section>
+<footer class="band"><p class="soft" style="margin-bottom:0">ParaInlet is by Shreyas Shriyan, Tanvi Terade and Shezan Ghamat. <a href="https://github.com/shreyasshriyan/ParaInlet" target="_blank" rel="noopener" style="color:var(--ink)">Code and tests on GitHub</a>. Reference recovery is MIL-E-5008B.</p></footer>
+<div id="tip" hidden></div>
+<script src="js/physics.js"></script>
+<script src="js/results.js"></script>
+<script src="js/compare.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # ParaInlet 3
 
-2D supersonic inlet tool with two pages: Design (`index.html`, served by `views/design.py`) and Compare results (`views/compare.py`). `inlet.py` is the Streamlit entry point and must keep its name, because the live app points to it.
+2D supersonic inlet tool, a static site on GitHub Pages with two pages: Design (`index.html`, `js/app.js`) and Compare results (`compare.html`, `js/compare.js`, with its maths and CSV code in `js/results.js`). Both share `style.css`. `inlet.py` only points visitors of the old Streamlit address to the site.
 
 - `parainlet/` holds the physics. `js/physics.js` mirrors it function by function. Change both together.
 - `docs/requirements.json` comes first. A new feature starts with a requirement, then a test marked `@pytest.mark.req("PI-xx")`.

@@ -84,18 +84,20 @@
   }
 
   // ---------- panels ----------
-  function slider(i, v) { return `<div class="s"><label for="r${i}">Ramp ${i + 1} turns the flow</label><output id="ro${i}">${v.toFixed(1)}°</output><input type="range" id="r${i}" data-r="${i}" min="0.5" max="35" step="0.1" value="${v}"></div>`; }
+  function slider(i, v) { return `<div class="s"><label for="r${i}">Ramp ${i + 1} turns the flow</label><span class="u"><input type="number" id="r${i}n" data-r="${i}" aria-label="Ramp ${i + 1} angle in degrees" min="0.5" max="35" step="0.1" value="${v}">°</span><input type="range" id="r${i}" data-r="${i}" min="0.5" max="35" step="0.1" value="${v}"></div>`; }
+  // Fill a number box, but never while someone is typing in it
+  const show = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
   function render(keepSliders) {
     solve();
-    $('mf').value = S.f; $('mf').disabled = !D; $('mfo').textContent = now ? 'Mach ' + now.M.toFixed(2) : '';
+    $('mf').value = S.f; $('mf').disabled = $('mfn').disabled = !D; $('mfn').min = lo.toFixed(2); $('mfn').max = S.M; show('mfn', now ? +now.M.toFixed(2) : '');
     $('warn').textContent = D ? '' : err + '.';
     for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.mode === S.mode);
-    for (const [k, t] of [['M', S.M.toFixed(2)], ['h', S.h + ' km'], ['H', S.H.toFixed(2) + ' m']]) { $(k).value = S[k]; $(k + 'o').textContent = t; }
+    for (const k of ['M', 'h', 'H']) { $(k).value = S[k]; show(k + 'n', S[k]); }
     const at = P.atmosphere(S.h * 1000), V = S.M * at.a, q = .5 * at.rho * V * V;
     $('air').textContent = `Outside: ${(at.p / 1000).toFixed(2)} kPa, ${at.T.toFixed(0)} K. Speed ${Math.round(V)} m/s, dynamic pressure ${(q / 1000).toFixed(0)} kPa.`;
     $('best').textContent = S.mode === 'ramjet' ? 'Find best angles' : 'Even out the shocks'; $('best').disabled = false;
     $('add').disabled = S.ramps.length > 4; $('del').disabled = S.ramps.length < 2; $('undo').disabled = !hist.length; $('keep').disabled = !D || kept.length > 9;
-    if (keepSliders) S.ramps.forEach((v, i) => $('ro' + i).textContent = v.toFixed(1) + '°'); else $('ramps').innerHTML = S.ramps.map((v, i) => slider(i, v)).join('');
+    if (keepSliders) S.ramps.forEach((v, i) => { $('r' + i).value = v; show(`r${i}n`, v); }); else $('ramps').innerHTML = S.ramps.map((v, i) => slider(i, v)).join('');
     const dash = '–', o = D || {}, r = now?.recovery, mil = now && P.mil(now.M), Tt = at.T * (now?.stations.at(-1).T || 0), mdot = now && at.rho * now.M * at.a * S.H * now.capture;
     const cells = [
       ['Pressure recovery', r != null ? pc(r) : dash, r != null ? `${r >= mil ? 'Above' : 'Below'} the MIL-E-5008B reference of ${pc(mil)}, before viscous losses` : 'No attached solution'],
@@ -127,8 +129,8 @@
     $('pn').textContent = lo > 1.06 ? `This shape works down to about Mach ${lo.toFixed(2)}. Below that a shock detaches or the shocks merge early, so a real aircraft would move the ramps.` : 'This shape keeps attached shocks across the whole range shown.';
   }
   function compare() {
-    $('cmp').innerHTML = kept.map((k, i) => `<div class="cmp"><span>${esc(k.name)}<small>${k.mode === 'ramjet' ? 'Ramjet' : 'Scramjet'}, ramps ${k.ramps.map(x => x.toFixed(1)).join(', ')}°</small></span><div><i style="width:${k.recovery * 100}%"></i></div><b>${pc(k.recovery)}</b><button data-x="${i}" aria-label="Remove ${esc(k.name)}">✕</button></div>`).join('') || '<p class="soft">Nothing kept yet. Bars will show pressure recovery.</p>';
-    $('copy').disabled = !kept.length;
+    $('cmp').innerHTML = kept.map((k, i) => `<div class="cmp"><span><button class="open" data-o="${i}">${esc(k.name)}</button><small>${k.mode === 'ramjet' ? 'Ramjet' : 'Scramjet'}, ramps ${k.ramps.map(x => x.toFixed(1)).join(', ')}°</small></span><div><i style="width:${k.recovery * 100}%"></i></div><b>${pc(k.recovery)}</b><button data-x="${i}" aria-label="Remove ${esc(k.name)}">✕</button></div>`).join('') || '<p class="soft">No designs added yet. Bars will show pressure recovery.</p>';
+    $('copy').disabled = $('send').disabled = !kept.length;
   }
   function check() {
     const M = +$('c-m').value, p = +$('c-p').value, t = +$('c-t').value, ok = M > 1 && p > 0 && p <= 1 && t > 1;
@@ -140,8 +142,20 @@
   const commit = () => { const s = JSON.stringify(S); if (s !== base) { hist.push(base); if (hist.length > 50) hist.shift(); base = s; $('undo').disabled = false; } };
   const set = fn => { fn(); commit(); render(); };
   for (const k of ['M', 'h', 'H']) $(k).addEventListener('input', e => { S[k] = +e.target.value; render(true); });
-  $('ramps').addEventListener('input', e => { S.ramps[+e.target.dataset.r] = +e.target.value; render(true); });
+  $('ramps').addEventListener('input', e => { if (e.target.type !== 'range') return; S.ramps[+e.target.dataset.r] = +e.target.value; render(true); });
   $('mf').addEventListener('input', e => { S.f = +e.target.value; render(true); });
+  // Typed values: apply while they are in range, and pull them into range on Enter or when leaving the box
+  const typed = (t, final) => {
+    if (t.type !== 'number' || t.id.startsWith('c-')) return;
+    let v = parseFloat(t.value);
+    if (!Number.isFinite(v) || !final && (v < +t.min || v > +t.max)) { if (final) { t.blur(); render(true); } return; }
+    v = Math.min(+t.max, Math.max(+t.min, v));
+    if (t.dataset.r) S.ramps[+t.dataset.r] = v; else if (t.id === 'mfn') S.f = S.M > lo ? Math.min(1, Math.max(0, (v - lo) / (S.M - lo))) : 1; else S[t.id.slice(0, -1)] = v;
+    if (final) { commit(); t.value = v; }
+    render(true);
+  };
+  document.addEventListener('input', e => typed(e.target, false));
+  document.addEventListener('change', e => typed(e.target, true));
   document.addEventListener('change', e => { if (e.target.type === 'range') commit(); });
   $('mode').addEventListener('click', e => { const m = e.target.dataset.mode; if (m && m !== S.mode) set(() => { S.mode = m; S.f = 1; const n = S.ramps.length; if (m === 'ramjet') S.ramps = round(P.optimumRamps(S.M, n)); else { const t = [18, 15, 12, 9, 6].map(x => P.equalStrengthRamps(S.M, n, x)).find(x => { try { P.analyse(S.M, x, m); return true; } catch { return false; } }); if (t) S.ramps = round(t); } }); });
   $('best').addEventListener('click', () => set(() => { const t = S.mode === 'ramjet' ? P.optimumRamps(S.M, S.ramps.length) : P.equalStrengthRamps(S.M, S.ramps.length, sum(S.ramps)); if (t) S.ramps = round(t); }));
@@ -149,9 +163,10 @@
   $('undo').addEventListener('click', () => { if (hist.length) { base = hist.pop(); S = JSON.parse(base); render(); } });
   $('pre').innerHTML = PRE.map((p, i) => `<button data-p="${i}" id="p${i}">${p.name}</button>`).join('');
   $('pre').addEventListener('click', e => { const p = PRE[e.target.dataset.p]; if (p) set(() => S = make(p)); });
-  $('keep').addEventListener('click', () => { kept.push({ name: `Mach ${S.M.toFixed(2)}, ${S.ramps.length} ramp${S.ramps.length > 1 ? 's' : ''}`, mode: S.mode, M: S.M, h: S.h, ramps: [...S.ramps], recovery: D.recovery, ke: D.ke, comp: D.comp, p: D.p }); render(true); });
-  $('cmp').addEventListener('click', e => { const i = e.target.dataset.x; if (i != null) { kept.splice(+i, 1); render(true); } });
+  $('keep').addEventListener('click', () => { kept.push({ name: `Mach ${S.M.toFixed(2)}, ${S.ramps.length} ramp${S.ramps.length > 1 ? 's' : ''}`, mode: S.mode, M: S.M, h: S.h, H: S.H, ramps: [...S.ramps], recovery: D.recovery, ke: D.ke, comp: D.comp, p: D.p }); render(true); });
+  $('cmp').addEventListener('click', e => { const i = e.target.dataset.x; const k = kept[e.target.dataset.o]; if (i != null) { kept.splice(+i, 1); render(true); } else if (k) set(() => S = { mode: k.mode, M: k.M, h: k.h, H: k.H ?? S.H, f: 1, ramps: [...k.ramps] }); });
   $('copy').addEventListener('click', async () => { const csv = 'name,mode,mach,altitude_km,ramps_deg,recovery,ke_efficiency,compression_efficiency,pressure_ratio\n' + kept.map(k => [k.name.replace(',', ''), k.mode, k.M, k.h, k.ramps.join(' '), k.recovery.toFixed(5), k.ke.toFixed(5), k.comp.toFixed(5), k.p.toFixed(3)].join()).join('\n'); try { await navigator.clipboard.writeText(csv); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Copy was blocked'; } setTimeout(() => $('copy').textContent = 'Copy as CSV', 1600); });
+  $('send').addEventListener('click', () => { location.href = 'compare.html#designs'; });
   for (const k of ['c-m', 'c-p', 'c-t']) $(k).addEventListener('input', check);
 
   $('req').innerHTML = RECORD.map(r => `<li><span class="tag${r.passed ? '' : ' no'}">${r.passed ? 'Verified' : 'Failed'}</span><b>${r.id}</b> ${esc(r.text)}<span>${r.evidence.map(esc).join('. ')}.</span></li>`).join('');
